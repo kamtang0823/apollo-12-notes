@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" as="image" href="assets/cover.webp">
+<meta name="theme-color" content="#040913">
+<meta name="description" content="佛山发布会技术笔记。用 FlowAD 看懂 Apollo 12.0 的端到端模型接入、闭环仿真与实车回放，了解 11.0 Pro 的园区融合定位。">
+<title>Apollo 12.0 · 从模型到实车｜自动驾驶技术笔记</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23057aff'/%3E%3Cpath d='M24 24V16a8 8 0 1 0-8 8c4 0 8-3 8-8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>@font-face{font-family:Inter;src:url('assets/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--bg:#060a12;--panel:#0c131f;--ink:#f4f7fe;--muted:#abb8cc;--dim:#8798b2;--border:#202c3d;--blue:#48a7ff;--ice:#63ccff;--header:72px;--wrap:min(86%,1280px);--font:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 6px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--font);-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+a,button,input{font:inherit;color:inherit}
+a,button{transition:color .2s,background-color .2s,border-color .2s,transform .2s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,input{border:0;background:none;padding:0}
+button:disabled{opacity:.38;cursor:default}
+a{text-decoration:none} h1,h2,h3,h4,figure,p,ol{margin:0}
+img,svg{display:block} [hidden]{display:none!important}
+::selection{background:#1166ce;color:white} :focus-visible{outline:2px solid #69d1ff;outline-offset:5px}
+.ic{width:1.22em;height:1.22em;flex:none}
+.icon-button,.gallery-trigger,.primary,.secondary,.photo-link,.pager button,.foot a{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.icon-button{width:40px;height:40px;border-radius:50%;font-size:18px}
+.icon-button:not(:disabled):hover{background:#203049;color:white}
+.wrap{width:var(--wrap);margin-inline:auto}
+.skip{position:fixed;left:20px;top:-150px;z-index:50;background:#146ee4;padding:10px 18px}
+.skip:focus{top:8px}
+#header{height:var(--header);position:sticky;z-index:20;top:0;background:rgba(4,8,17,.94);border-bottom:1px solid rgba(157,184,220,.14);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.bar,.brand,nav,.rightbar,.actions,.eyebrow,.title-row,h2,.fileline,.pager,.measure,.loc-tabs,.foot,.gallery-controls,.filter,.view-header,.view-header>div,.tools,#thumbs{display:flex;align-items:center}
+.bar{height:100%;justify-content:space-between}
+.brand{color:#fff;flex:none}
+.apollo{width:108px;height:auto;margin-right:3px}
+.brand-text{font-weight:550;font-size:16px;line-height:1.1;padding-left:17px;border-left:1px solid #40506a;letter-spacing:.04em;color:#e6efff}
+nav{gap:clamp(20px,2.65vw,46px);height:100%}
+nav a{height:100%;position:relative;display:flex;align-items:center;white-space:nowrap;font-size:14px;font-weight:500;letter-spacing:.01em;color:#b3bfd3}
+nav a:hover,nav a[aria-current]{color:white}
+nav a[aria-current]:after{content:'';background:#359bff;box-shadow:0 0 14px #0074ffaa;position:absolute;bottom:0;height:3px;width:100%;left:0;border-radius:3px 3px 0 0}
+.gallery-trigger{border:1px solid #314058;background:#0c1421;gap:9px;border-radius:9px;font-weight:500;font-size:14px;height:38px;padding:0 14px}
+.gallery-trigger span{font-size:12px;color:#97a7c1;font-variant-numeric:tabular-nums}
+.gallery-trigger:hover,.secondary:hover{border-color:#7196c1;background:#172337}
+#menu{display:none}
+.progress{height:2px;position:absolute;bottom:-1px;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#0365ff,#41cbff)}
+/* Cover */
+.hero{background:#020412;position:relative;isolation:isolate;overflow:hidden}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg),rgba(6,10,18,.14) 13%,transparent 25%),linear-gradient(90deg,rgba(5,9,20,.86),rgba(4,9,19,.45) 32%,transparent 63%);pointer-events:none}
+.hero-art{position:absolute;inset:0;background:url('assets/cover.webp') no-repeat 60% 50%/cover;z-index:-2}
+.hero-wrap{position:relative;display:flex;align-items:center;min-height:clamp(500px,39.3vw,675px);padding-block:58px 66px}
+.eyebrow{font-size:14px;line-height:1.5;letter-spacing:.09em;color:#78c4ff;font-weight:550;gap:12px}
+.eyebrow span{display:inline-block;width:32px;height:2px;background:#42a8ff}
+.eyebrow i{width:3px;height:3px;border-radius:50%;background:#4db7ff}
+h1{margin-top:22px;line-height:1.06}
+.version{display:block;font-size:clamp(76px,6.7vw,112px);font-weight:660;letter-spacing:-.06em}
+.version em{font-style:normal;letter-spacing:-.055em;background:linear-gradient(112deg,#54d2ff 1%,#399aff 54%,#3172ff 99%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.headline{display:block;font-size:clamp(39px,3.45vw,57px);font-weight:640;letter-spacing:.015em;line-height:1.3;margin-top:10px}
+.lead{font-size:clamp(16px,1.23vw,20px);line-height:1.85;margin-top:20px;color:#bbc9dc;letter-spacing:.008em;text-shadow:0 1px 4px #040917}
+.actions{gap:16px;margin-top:32px;font-size:15px;font-weight:560}
+.primary,.secondary{height:48px;border-radius:9px;gap:12px;white-space:nowrap}
+.primary{background:linear-gradient(112deg,#127dff,#1163ef);box-shadow:inset 0 1px 0 #80c5ff66,0 5px 26px #1253e52b;padding-inline:25px;color:#fff;gap:18px}
+.primary:hover{transform:translateY(-2px);background:linear-gradient(112deg,#2192ff,#2271ff)}
+.primary .ic{width:18px;stroke-width:2.1}
+.secondary{background:rgba(14,22,37,.78);border:1px solid #364156;padding-inline:19px;gap:10px}
+.secondary span{font-size:13px;color:#a4b5cf;font-weight:450;font-variant-numeric:tabular-nums;letter-spacing:.015em}
+.secondary .ic{color:#74bdff;width:19px;height:19px}
+/* Article */
+.chapter{padding-block:74px 80px;border-bottom:1px solid var(--border)}
+.first{padding-top:clamp(38px,3.25vw,62px)}
+.title-row,.measure,.foot,.view-header{justify-content:space-between;gap:15px}
+h2{font-size:clamp(29px,2.35vw,40px);font-weight:625;line-height:1.38;letter-spacing:-.015em}
+.num{display:inline-flex;align-items:center;color:var(--blue);font-weight:560;font-size:.78em;letter-spacing:-.05em;align-self:center}
+.num:after{display:inline-block;content:'';width:1px;height:1em;background:#3b5473;transform:skewX(-21deg);margin:0 .78em 0 .68em}
+.photo-link{gap:8px;font-size:14px;font-weight:480;color:#99aecc;white-space:nowrap;min-height:36px}
+.photo-link .ic:last-child{width:14px;height:14px}
+.photo-link:hover,.pager button:hover,.foot a:hover,.notes-content a:hover,.notes-content button:hover{color:#95dcff}
+.chapter p{line-height:1.9;color:var(--muted);font-size:16px}
+.chapter .intro{margin:12px 0 0;max-width:960px;font-size:clamp(16px,1.16vw,19px)}
+h3{font-size:clamp(20px,1.58vw,26px);line-height:1.5;letter-spacing:-.015em;font-weight:600}
+h4{font-size:17px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:30px}
+.steps button{display:flex;flex-direction:column;justify-content:center;text-align:left;position:relative;isolation:isolate;padding:26px 0 26px 8.5%;border-radius:15px;min-height:clamp(144px,11.3vw,178px);border:1px solid #263448;background:linear-gradient(111deg,#101928,#0a111d 72%);box-shadow:inset 0 0 48px #1b46780c;transition:border-color .25s,background .25s}
+.steps button[aria-selected=true]{background:linear-gradient(115deg,#0e2a4c,#071830);border-color:#278dff;box-shadow:0 0 0 1px #1a8fff1f,inset 0 -12px 45px #1759dd12}
+.steps button:hover{border-color:#489cfe}
+.steps button:not(:last-child):after{content:'';background:#597597;position:absolute;right:-20px;top:calc(50% - 7px);width:12px;height:14px;clip-path:polygon(0 44%,74% 44%,40% 12%,52% 2%,100% 50%,52% 98%,40% 88%,74% 56%,0 56%)}
+.steps button[aria-selected=true]:after{background:#4eabff}
+.kicker,.small-heading,.pager span,figcaption span,.pic-count,.schematic,.notes-content time,#photo-num{font-size:12px;font-weight:600;letter-spacing:.085em}
+.kicker{font-size:11px;letter-spacing:.09em;color:#76baff}
+.steps strong{font-size:clamp(19px,1.55vw,24px);font-weight:610;line-height:1.3;white-space:nowrap;margin:11px 0 6px}
+.steps small{font-size:clamp(13px,1vw,15px);color:#99acc8}
+.art{position:absolute;width:47%;aspect-ratio:1;right:2.6%;top:50%;transform:translateY(-49%);background-image:url('assets/steps.webp');background-size:200% 200%;mix-blend-mode:screen;z-index:-1;transition:transform .3s}
+.steps button:hover .art{transform:translateY(-52%) scale(1.05)}
+.steps button:nth-child(2) .art{background-position:100% 0}
+.steps button:nth-child(3) .art{background-position:0 100%}
+.steps button:nth-child(4) .art{background-position:100% 100%}
+.step-info,.pair,.localization{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+.step-info{margin-top:26px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(111deg,#0d1522,#0a101a);grid-template-columns:1.2fr 1fr;gap:5%;padding:clamp(24px,2.7vw,46px)}
+.small-heading{color:#67baff;letter-spacing:.04em;font-size:14px}
+.tab-main h3{margin:9px 0}
+.tab-main p{min-height:5.7em}
+.fileline{gap:10px;margin:18px 0;flex-wrap:wrap;font-size:14px;color:#c3d0e6}
+.fileline b{font-weight:500;color:var(--dim)}
+code{font:14px/1.5 "SFMono-Regular",Consolas,monospace;color:#99d7ff;background:#142a43;padding:4px 8px;border-radius:5px;overflow-wrap:anywhere}
+.pager{gap:18px;padding-top:5px}
+.pager button{font-size:14px;color:var(--blue);font-weight:560;gap:8px}
+.pager span{color:#8297b6;font-weight:480;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.still button,.stillpic{width:100%;display:block;border-radius:11px}
+.stillpic{position:relative;overflow:hidden;background:#142032}
+.stillpic img,.thumbnail img{width:100%;display:block;position:absolute;left:0}
+.stillpic img{transition:transform .35s;transform-origin:50% 56%}
+.still button:hover img{transform:scale(1.024)}
+.magnify{display:grid;place-items:center;position:absolute;bottom:12px;right:12px;width:34px;height:34px;background:#050e21b5;backdrop-filter:blur(12px);border:1px solid #bed2f342;border-radius:8px;font-size:16px}
+.still figcaption{display:flex;align-items:baseline;gap:12px;font-size:13px;color:var(--dim);margin-top:12px}
+figcaption span{font-size:11px;letter-spacing:.05em;color:#6ab7ff;flex:none}
+.sub{margin-top:51px}
+.sub p,.deployment p{margin-top:12px;max-width:990px}
+.tablebox{margin-top:22px;border:1px solid var(--border);border-radius:13px;overflow:hidden}
+table{border-spacing:0;width:100%;text-align:left;background:#0a101b}
+th,td{padding:18px 22px;text-align:left;font-weight:450}
+thead{font-size:14px;background:#111c2c;color:#bdcbe1}
+tbody td,tbody th{border-top:1px solid var(--border)}
+tbody th{color:#8fc9ff;font-size:16px;font-weight:580;width:16%;white-space:nowrap}
+td{font-size:15px;line-height:1.85;color:#c0cbdb;font-weight:400}
+td:nth-of-type(1){width:16%}td:nth-of-type(3){width:23%}
+.pair{margin-top:38px}
+.rail{counter-reset:item;padding:0;list-style:none}
+.rail li{padding-left:50px;position:relative;counter-increment:item}
+.rail li+li{margin-top:30px}
+.rail li:before{content:counter(item,decimal-leading-zero);position:absolute;left:0;top:1px;display:grid;place-items:center;border:1px solid #20528a;background:#0b2039;color:#70c2ff;border-radius:50%;height:32px;width:32px;font:550 13px Inter,sans-serif}
+.rail li:not(:last-child):after{content:'';position:absolute;width:1px;left:16px;top:42px;bottom:-24px;background:#233b58}
+.rail li h3,.eco-list h3{font-size:19px}
+.rail p,.eco-list p,.loc-copy p{margin-top:8px}
+.insight{margin-top:24px;border-left:2px solid #298dff;padding-left:20px}
+.insight strong{font-size:16px;color:#dfebff;font-weight:560}
+.insight p,.metrics p{font-size:15px;line-height:1.8;margin-top:6px}
+.metrics>div+div{margin-top:23px}
+.measure{line-height:1.2;margin-bottom:10px;font-weight:530}
+.measure strong{color:#5eb9ff;font-size:25px;letter-spacing:-.035em;font-weight:610}
+.meter{width:100%;display:block;height:5px;border-radius:5px;background:#182438}
+.meter:before{content:'';display:block;width:var(--value);height:100%;border-radius:5px;background:linear-gradient(90deg,#1569ff,#49c7ff)}
+.chapter p.fine{font-size:13px;color:var(--dim);line-height:1.8;margin-top:22px}
+.localization{margin-top:34px;gap:5%}
+.diagram{overflow:hidden;position:relative;border:1px solid #25334a;border-radius:16px;background:radial-gradient(at center,#0d2444,#080f1d)}
+.diagram svg{width:100%;height:auto}
+.schematic{position:absolute;right:4%;bottom:4%;letter-spacing:.05em;color:#839abd;font-weight:400}
+#ego{transition:transform .65s cubic-bezier(.25,.8,.35,1)}
+#sky,#scan,#pred{transition:opacity .4s}
+#scan,#pred{opacity:0}
+.diagram[data-scene="1"] #ego{transform:translateX(175px)}
+.diagram[data-scene="2"] #ego{transform:translateX(350px)}
+.diagram[data-scene="1"] #scan,.diagram[data-scene="2"] #pred{opacity:1}
+.diagram[data-scene="1"] #sky,.diagram[data-scene="2"] #sky{opacity:.13}
+.loc-tabs{gap:8px;margin-top:22px}
+.loc-tabs button{font-size:14px;color:#adbbd2;padding:8px 16px;border-radius:8px;border:1px solid #2a394e;font-weight:500}
+.loc-tabs button[aria-selected="true"]{border-color:#2785eb;color:#8dccff;background:#0c2548}
+.loc-tabs button:hover{border-color:#5aaeff}
+.loc-body{margin-top:22px;min-height:118px}
+.loc-body h4{color:#8bcbff}
+.deployment{margin-top:42px;padding-top:35px;border-top:1px solid #1e293a}
+.eco-list>div{display:flex;gap:18px}
+.eco-list>div+div{margin-top:25px}
+.eco-list .ic{color:#57aeff;width:23px;height:23px;margin-top:3px}
+/* Photos and notes */
+.archive{padding-block:50px}
+.archive h2{font-size:26px}
+.pic-count{color:#88bdff;margin-left:12px;border:1px solid #263950;border-radius:6px;padding:3px 8px;background:#0e192a}
+.gallery-controls{gap:10px}
+.gallery-controls button{font-size:15px;border:1px solid #2e4059;width:35px;height:35px}
+#photostrip{display:flex;overflow:auto;scroll-snap-type:x mandatory;gap:16px;padding-block:24px 7px;scrollbar-width:none}
+#photostrip::-webkit-scrollbar,#thumbs::-webkit-scrollbar{display:none}
+#photostrip button{flex:0 0 calc((100% - 64px)/5);text-align:left;scroll-snap-align:start;color:#b0bdd2;font-size:14px}
+.thumbnail{position:relative;display:block;aspect-ratio:1.78;overflow:hidden;border-radius:9px;background:#0d192b}
+.thumbnail:after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid #b8e4ff1c}
+#photostrip button:hover{color:#fff}
+#photostrip button:hover .thumbnail:after{border-color:#8aceff}
+#photostrip .thumbnail{margin-bottom:11px}
+#photostrip b{font-weight:500;margin-right:8px;color:#7397c9;font-size:12px}
+#photostrip button:focus-visible{outline-offset:-1px}
+.foot{padding-block:35px 55px;gap:40px}
+.foot strong{font-size:14px;font-weight:500;color:#b7c4d7}
+.foot p{max-width:650px;color:#8090a9;font-size:13px;line-height:1.8;margin-top:7px}
+.foot a{gap:9px;color:#a1b2c9;font-size:14px}
+dialog{padding:0;border:none;background:#080f1b;color:var(--ink);overflow:hidden}
+dialog::backdrop{background:#020612c9;backdrop-filter:blur(9px)}
+#notes{width:min(100%,530px);max-width:none;height:100%;height:100dvh;max-height:none;margin:0 0 0 auto;border-left:1px solid #253551}
+#notes[open]{display:flex;flex-direction:column}
+.notes-head{padding:30px 32px 22px;background:#0b1423;border-bottom:1px solid var(--border)}
+.notes-head h2{font-size:24px;gap:13px}
+.notes-head h2 .ic{color:#48b9ff;width:24px}
+.notes-head p{color:#9cafcb;font-size:14px;margin:7px 0 18px}
+.filter{border:1px solid #2a3a51;border-radius:9px;background:#050c16;gap:12px;color:#889aba;padding:0 14px;font-size:15px}
+.filter input{font-size:16px;color:white;line-height:44px;width:100%;outline:none}
+.filter:focus-within{border-color:var(--blue)}
+.notes-content{overflow-y:auto;padding:24px 32px 45px;overscroll-behavior:contain}
+.notes-content ol{padding:0;list-style:none}
+.notes-content li{position:relative;padding:0 0 25px 67px}
+.notes-content li:last-child{padding-bottom:0}
+.notes-content time{position:absolute;top:4px;left:0;color:#69bdff;letter-spacing:.04em;font-size:13px;font-variant-numeric:tabular-nums}
+.notes-content h3{font-size:17px}
+.notes-content p{font-size:15px;margin:7px 0;color:var(--muted);line-height:1.8}
+.notes-content a,.notes-content button{color:#54afff;font-size:14px;display:inline-flex;align-items:center;gap:7px;margin-right:14px}
+#viewer{background:#050a12;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;margin:0}
+.viewer-wrap{height:100%;width:min(100%,1660px);margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:16px 4% max(22px,env(safe-area-inset-bottom))}
+.view-header{margin-bottom:15px}
+.view-header>div{gap:24px}
+.view-header h2{font-size:19px}
+#photo-num{color:#74c3ff;font-size:14px;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.view-header .tools{gap:5px}
+#mode-switch{font-size:14px;color:#bfd1e9;border:1px solid #38465d;border-radius:8px;padding:6px 14px;margin-right:13px}
+#mode-switch:hover{background:#172640}
+.viewport{min-height:0;min-width:0;position:relative}
+.canvas{inset:0 64px;position:absolute;overflow:auto;display:flex;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3d5069 transparent}
+#frame{margin:auto;flex:none;position:relative;overflow:hidden;user-select:none}
+#photo{width:100%;height:auto;position:absolute;left:0;-webkit-user-drag:none}
+.viewport button{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border:1px solid #3c4a60;background:#0f192ae0}
+#prev{left:0}#next{right:0}
+#photo-text{text-align:center;font-size:15px;color:#c8d6ea;line-height:1.7;margin:17px auto 18px;max-width:810px}
+#thumbs{gap:10px;padding:5px;overflow:auto;margin:0 auto;max-width:100%;scrollbar-width:none}
+#thumbs button{width:clamp(65px,7vw,110px);flex:none;opacity:.5;border-radius:6px}
+#thumbs .thumbnail{border-radius:6px}
+#thumbs button[aria-current],#thumbs button:hover{opacity:1}
+#thumbs button[aria-current]{outline:2px solid #3d9eff;outline-offset:2px}
+
+@media(min-width:1750px){
+ .hero-art{width:1750px;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 93%,transparent)}
+}
+@media(max-width:1250px){
+ :root{--wrap:89%}
+ .hero-art{background-position:63% center}
+ .steps{gap:20px}
+ .steps button:not(:last-child):after{right:-16px;width:10px}
+ .steps button{padding-left:7%}
+ .art{width:45%;right:1%}
+ .pair,.localization{gap:4%}
+ .bar nav{gap:2vw}
+}
+@media(max-width:1100px){
+ :root{--wrap:91%;--header:66px}
+ .apollo{width:94px}
+ .brand-text{font-size:15px;padding-left:13px}
+ .bar nav{gap:1.7vw}
+ nav a{font-size:13px}
+ .gallery-trigger{font-size:13px;padding:0 12px}
+ .hero-art{background-position:69% center}
+ .hero-wrap{min-height:470px;padding-block:56px}
+ .hero:after{background:linear-gradient(0deg,var(--bg),transparent 23%),linear-gradient(90deg,#040913f0,#040818aa 37%,#04091818 68%,transparent)}
+ .version{font-size:70px}
+ .headline{font-size:38px}
+ .lead{font-size:15px}
+ .chapter:not(.first){padding-block:56px}
+ .art{width:43%;right:1%}
+ .steps button{min-height:130px}
+ .steps strong{font-size:18px}
+ .steps small{font-size:12px}
+ .step-info{gap:3%;grid-template-columns:1.1fr 1fr}
+ .chapter p,.chapter .intro{font-size:15px}
+ .chapter p.fine{font-size:13px}
+ td,th{padding:15px}
+ .loc-tabs button{padding-inline:11px}
+ .agent-pair{grid-template-columns:.9fr 1.1fr}
+ #photostrip button{flex-basis:calc((100% - 48px)/4)}
+}
+@media(max-width:920px){
+ :root{--header:62px;--wrap:90%}
+ #menu{display:inline-flex;margin:0 -8px 0 10px}
+ #menu[aria-expanded="true"] .ic:first-child,#menu[aria-expanded="false"] .ic:last-child{display:none}
+ .bar nav{display:none;position:absolute;top:100%;left:0;right:0;background:#081020;padding:16px 5% 24px;box-shadow:0 15px 35px #0005;border-block:1px solid var(--border)}
+ .bar nav.open{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+ nav a{height:46px;padding-left:13px;font-size:15px}
+ nav a[aria-current]:after{width:3px;height:50%;bottom:25%}
+ .gallery-trigger{height:35px}
+ .hero-wrap{min-height:452px;padding-block:48px}
+ .hero-art{background-position:74% center}
+ .hero:after{background:linear-gradient(0deg,var(--bg),transparent 23%),linear-gradient(90deg,#040913f0,#040818b5 41%,#04091818 74%,transparent)}
+ .version{font-size:63px}.headline{font-size:36px}
+ .eyebrow{font-size:12px}
+ .lead{max-width:390px}
+ .wide{display:none}
+ .actions{margin-top:25px;gap:12px;font-size:14px}
+ .primary,.secondary{height:45px;padding-inline:19px}
+ .steps{grid-template-columns:1fr 1fr;gap:14px}
+ .steps button:not(:last-child):after{display:none}
+ .steps button{padding:20px 8%}
+ .steps strong{font-size:20px;margin-block:7px}
+ .steps small{font-size:13px}
+ .art{width:38%;max-width:134px;right:6%}
+ .step-info,.pair,.localization{grid-template-columns:1fr;gap:26px}
+ .still{width:100%;max-width:630px;margin:auto}
+ .step-info .still{margin:0;width:min(100%,520px)}
+ .tab-main p,.loc-body{min-height:0}
+ .still figcaption{font-size:12px}
+ .diagram{max-width:580px;width:100%;margin:auto}
+ .metrics>div+div{margin-top:18px}
+ tbody th,td{font-size:14px;padding:12px}
+ .loc-tabs button{padding-inline:16px}
+ #photostrip button{flex-basis:calc((100% - 32px)/3)}
+ .foot{align-items:flex-start}
+}
+@media(max-width:700px){
+ :root{--header:59px;--wrap:89%}
+ .hero{background:#030613}
+ .hero-wrap{min-height:0;align-items:flex-start;padding-top:40px;padding-bottom:68vw}
+ .hero-art{top:auto;bottom:0;height:79vw;background-size:cover;background-position:100% 50%}
+ .hero:after{top:auto;height:80vw;background:linear-gradient(180deg,#030613 1%,rgba(3,6,19,.86) 9%,transparent 34%,transparent 78%,var(--bg))}
+ .copy{width:100%}
+ .version{font-size:clamp(52px,12.6vw,76px)}
+ .headline{font-size:clamp(30px,7vw,41px);margin-top:8px}
+ .eyebrow{font-size:12px;letter-spacing:.06em;gap:9px}
+ .eyebrow span{width:23px}
+ h1{margin-top:15px}
+ .lead{max-width:500px;font-size:15px;line-height:1.8;margin-top:15px}
+ .steps{margin-top:20px}
+ .steps button{padding:16px 8%;min-height:117px;border-radius:12px}
+ .steps strong{margin:7px 0 4px;font-size:17px}
+ .steps small{font-size:12px}.art{right:1%;width:43%}
+ .kicker{font-size:10px}
+ .title-row{flex-wrap:wrap;gap:8px 12px}
+ .title-row h2,.archive h2{font-size:clamp(21px,4.6vw,27px)}
+ .num{font-size:.8em}
+ .num:after{margin-inline:.5em}
+ .photo-link{font-size:12px;gap:5px;min-height:26px}
+ .photo-link .ic:last-child{display:none}
+ .chapter .intro{margin-top:10px}
+ .chapter:not(.first){padding-block:45px}
+ .first{padding-block:30px 45px}
+ .chapter p,.chapter .intro{line-height:1.85}
+ .step-info{margin-top:15px;padding:20px;gap:19px;border-radius:12px}
+ .small-heading{font-size:12px}
+ h3{font-size:19px}
+ .tab-main h3{margin-top:5px}
+ .fileline{gap:6px;margin:12px 0;font-size:13px}
+ code{font-size:12px}
+ .sub{margin-top:38px}
+ table,tbody,td,tbody th,tr{display:block;width:100%!important}
+ .tablebox{margin-top:18px}
+ tr{padding:15px 18px 17px}
+ thead{display:none} tr+tr{border-top:1px solid var(--border)}
+ td,tbody th{border:0;padding:0}
+ td{margin-top:6px}
+ td:first-of-type,td:last-child{color:#8c9fb9;font-size:13px}
+ td:first-of-type:before{content:"输入　"}
+ td:last-child:before{content:"输出　"}
+ tbody th{font-size:17px}
+ .rail li{padding-left:43px}
+ .rail li h3,.eco-list h3{font-size:18px}
+ .rail li+li,.pair,.localization{margin-top:24px}
+ .rail li:before{height:28px;width:28px;font-size:12px}
+ .rail li:not(:last-child):after{left:14px;top:35px;bottom:-18px}
+ .insight{padding-left:15px}
+ .agent-pair .still{order:2}
+ .deployment{margin-top:24px;padding-top:24px}
+ .loc-tabs{gap:6px;margin-top:17px}
+ .loc-tabs button{flex:1;padding-inline:0;font-size:13px;white-space:nowrap}
+ .loc-body{margin-top:16px}
+ .eco-list>div{gap:13px}
+ #photostrip button{flex-basis:calc((100% - 16px)/2);font-size:13px}
+ .gallery-controls{gap:6px}
+ .foot{flex-direction:column;gap:18px;padding-block:24px 36px}
+ .notes-head,.notes-content{padding:20px}
+ .notes-content li{padding-left:56px}
+ .notes-content h3{font-size:16px}
+ .notes-content p{font-size:14px}
+ .notes-content time{font-size:11px}
+ .view-header,.view-header>div{flex-wrap:wrap;gap:10px}
+ .view-header{align-items:flex-start;flex-direction:column-reverse}
+ .view-header .tools{width:100%}
+ .view-header .tools button:last-child{margin-left:auto}
+ .view-header h2{font-size:16px}
+ #photo-num{font-size:12px}
+ #mode-switch{font-size:13px}
+ .viewer-wrap{width:100%;padding:10px 4% 20px}
+ .canvas{inset:0 0 52px}
+ .viewport button{top:auto;bottom:1px;transform:none;width:39px;height:39px}
+ #prev{left:calc(50% - 50px)}
+ #next{right:calc(50% - 50px)}
+ #photo-text{text-align:left;font-size:14px;margin:14px auto}
+}
+@media(max-width:540px){
+ .apollo{width:81px}
+ .brand-text{font-size:13px;padding-left:11px}
+ .gallery-trigger{font-size:12px;gap:6px;padding:0 10px;height:33px}
+ .gallery-trigger span{display:none}
+ .rightbar .icon-button{width:34px}
+ .lead{font-size:14px}
+ .actions{gap:10px;margin-top:22px}
+ .primary,.secondary{height:43px;padding-inline:16px;gap:10px;border-radius:8px}
+ .secondary{gap:8px}
+ .secondary span{font-size:12px}
+ .secondary .ic{width:16px}
+ .steps{gap:10px}
+ .steps button{justify-content:flex-start;min-height:127px;padding:12px 14px 13px}
+ .steps strong{font-size:16px;margin-top:40px}
+ .steps small{font-size:11px}
+ .art{width:47%;top:0;right:3%;transform:translateY(0)}
+ .steps button:hover .art{transform:scale(1.04)}
+ .chapter .title-row h2{font-size:20px}
+ .photo-link{font-size:11px}
+ .photo-link .ic{width:14px}
+ .step-info{padding:17px}
+ .still figcaption{font-size:11px;gap:8px}
+ .chapter p,.chapter .intro{font-size:14px}
+ .chapter p.fine{font-size:12px}
+ .insight strong{font-size:15px}
+ .schematic{font-size:10px}
+}
+@media(max-width:420px){
+ .photo-link{font-size:0;gap:0;width:30px;height:30px;border:1px solid #283750;border-radius:7px;color:#99bfec}
+ .photo-link .ic{width:16px;height:16px}
+ .kicker{font-size:9px}
+ .art{top:4px}
+}
+@media(max-width:355px){
+ .eyebrow{font-size:11px}
+ .version{font-size:47px}
+ .secondary span{display:none}
+ .chapter .title-row h2{font-size:18px}
+ .art{width:60px}
+ .brand-text{font-size:12px}
+ .gallery-trigger{padding:0 7px}
+ .steps button{padding-inline:10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .viewer-wrap{padding-block:5px 10px;grid-template-rows:auto minmax(0,1fr)}
+ #thumbs,#photo-text{display:none}
+ .view-header{margin-bottom:5px;flex-flow:row nowrap;align-items:center}
+ .view-header>div,.view-header .tools{flex-wrap:nowrap;gap:7px;width:auto}
+ .view-header h2{font-size:14px}
+ #photo-num{font-size:12px}
+ .canvas{inset:0 54px}
+ .viewport button{top:50%;bottom:auto;transform:translateY(-50%)}
+ #prev{left:0}#next{right:0}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+}
+
+#models{scroll-margin-top:26px}
+.foot p,.chapter p,td{text-wrap:pretty}
+@media(min-width:1101px) and (max-height:960px){
+ :root{--header:66px}
+ .hero-wrap{min-height:clamp(450px,calc(100vh - 380px),39.3vw);padding-block:38px 46px}
+ .first{padding-top:clamp(24px,3.2vh,38px)}
+ .first .intro{margin-top:8px}
+ .steps{margin-top:24px}
+ .steps button{min-height:clamp(136px,10.6vw,166px)}
+ .hero-art{background-position:60% 57%}
+}
+@media(min-width:1101px) and (max-width:1350px) and (max-height:820px){
+ :root{--header:64px}
+ .first{padding-top:23px}
+ .hero-wrap{min-height:440px;padding-block:35px 38px}
+ .steps{margin-top:20px}
+ .actions{margin-top:26px}
+}
+@media(min-width:1400px) and (max-height:830px){
+ .hero-wrap{min-height:35vw}
+}
+@media(min-width:701px) and (max-width:920px){
+ .hero-art{background-position:81% center}
+ .hero-wrap{min-height:clamp(390px,54vw,452px);padding-block:32px}
+ .art{max-width:115px}
+ .lead{max-width:44vw;text-wrap:balance}
+ .actions{font-size:14px}
+ .primary,.secondary{padding-inline:14px;gap:10px}
+}
+@media(max-width:700px){
+ .hero-wrap{padding-bottom:73vw}
+ .lead{text-wrap:balance}
+ .hero-art{height:78vw}
+ .steps .art{max-width:95px}
+ tbody td,tbody th{border-top:none}
+ .canvas{touch-action:pan-y pinch-zoom}
+}
+@media(max-width:540px){
+ .steps .art{max-width:80px}
+}
+
+</style>
+</head>
+<body>
+<a href="#pipeline" class="skip">跳转到技术正文</a>
+<header id="header">
+ <div class="wrap bar">
+  <a class="brand" href="#overview" aria-label="Apollo 技术笔记首页">
+   <svg class="apollo" viewBox="0 0 136 40" aria-hidden="true">
+    <g stroke="currentColor" fill="none" stroke-width="4.9" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M22.5 29.8V20a9.8 9.8 0 1 0-9.8 9.8c5.4 0 9.8-4.5 9.8-9.8"/>
+     <path d="M30.2 37.2V20c0-5.5 4.4-9.8 9.8-9.8 5.2 0 8.6 3.7 12.9 9.8s7.6 9.8 12.9 9.8a9.8 9.8 0 1 0-7.1-16.5M30.2 20A9.8 9.8 0 0 0 46.9 27"/>
+     <path d="M82.7 3.8v25.9M92.5 3.8v25.9"/>
+     <circle cx="109.8" cy="20" r="9.8"/>
+    </g>
+   </svg>
+   <span class="brand-text">技术笔记</span>
+  </a>
+  <nav id="navigation" aria-label="章节导航">
+   <a href="#overview" aria-current="location">概览</a>
+   <a href="#pipeline">模型接入</a>
+   <a href="#validation">仿真验证</a>
+   <a href="#agent">Apollo Agent</a>
+   <a href="#pro">低速驾驶</a>
+   <a href="#ecosystem">开源生态</a>
+  </nav>
+  <div class="rightbar">
+   <button class="gallery-trigger" data-photo="1" aria-label="查看全部 10 张现场照片"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="15" rx="2.5"/><path d="m3.5 16 4.6-4.6q.9-.9 1.8 0l4.6 4.6m-2-2 2-2q.9-.9 1.8 0l2.6 2.6M7 2h11a4 4 0 0 1 4 4v10"/><circle cx="14" cy="9" r="1.2"/></svg>现场图集<span>10</span></button>
+   <button id="menu" class="icon-button" aria-expanded="false" aria-label="展开导航" aria-controls="navigation"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l13 13m0-13-13 13"/></svg></button>
+  </div>
+ </div>
+ <div class="progress" aria-hidden="true"></div>
+</header>
+<main>
+ <section class="hero" id="overview" aria-labelledby="main-title">
+  <div class="hero-art" role="img" aria-label="概念插画，一辆配有车顶激光雷达的自动驾驶汽车行驶在蓝色点云勾勒的城市道路上。"></div>
+  <div class="wrap hero-wrap">
+   <div class="copy">
+    <div class="eyebrow"><span></span>百度 Apollo 开放平台发布会<i></i>佛山</div>
+    <h1 id="main-title"><span class="version">Apollo <em>12.0</em></span><span class="headline">从模型到实车</span></h1>
+    <p class="lead">六路相机的画面，如何变成车辆的行驶轨迹？<br class="wide">以 FlowAD 为例，拆解端到端自动驾驶模型的接入与验证流程。</p>
+    <div class="actions">
+     <a class="primary" href="#pipeline">开始阅读 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+     <button class="secondary" data-notes><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m4-9v14m4-17v20m4-15v10m4-12v14m4-10v6"/></svg>录音纪要<span>39:28</span></button>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="chapter wrap first" id="pipeline">
+  <div class="title-row">
+   <h2><span class="num">01</span>E2E 模型接入流水线</h2>
+   <button type="button" class="photo-link" aria-label="打开现场图 6，E2E 模型接入流水线" data-photo="6"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 06<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button>
+  </div>
+  <p class="intro">Apollo 12.0 以 Cyber RT 为通信中间件，把端到端（E2E）模型接入拆成四步。</p>
+  <div class="steps" role="tablist" aria-label="选择模型接入步骤">
+   <button role="tab" id="s1" aria-selected="true" aria-controls="detail1">
+    <span class="kicker">STEP 01</span><strong>模型转换</strong><small>导出 ONNX</small><i class="art"></i>
+   </button>
+   <button role="tab" id="s2" aria-selected="false" aria-controls="detail2" tabindex="-1">
+    <span class="kicker">STEP 02</span><strong>组件配置</strong><small>绑定输入通道</small><i class="art"></i>
+   </button>
+   <button role="tab" id="s3" aria-selected="false" aria-controls="detail3" tabindex="-1">
+    <span class="kicker">STEP 03</span><strong>插件执行</strong><small>逐帧推理与解码</small><i class="art"></i>
+   </button>
+   <button role="tab" id="s4" aria-selected="false" aria-controls="detail4" tabindex="-1">
+    <span class="kicker">STEP 04</span><strong>结果输出</strong><small>按模型能力发布</small><i class="art"></i>
+   </button>
+  </div>
+  <div class="step-info">
+   <div class="tab-main">
+    <span class="small-heading">FlowAD 接入示例</span>
+    <article id="detail1" role="tabpanel" aria-labelledby="s1">
+     <h3>核对模型的输入和输出</h3>
+     <p>先把训练好的 FlowAD 模型导出为通用的 ONNX 格式，再核对输入和输出。六路相机拍摄角度不同，需要通过标定确定它们与车辆的位置关系，通过时间同步确保各路画面对应同一时刻。</p>
+     <div class="fileline"><b>模型文件</b><code>flowad_stage2_fused.onnx</code></div>
+    </article>
+    <article id="detail2" role="tabpanel" aria-labelledby="s2" hidden>
+     <h3>让规划组件找到模型和六路图像</h3>
+     <p>在组件配置中指定规划插件、模型配置文件和六路相机的输入通道，再选好输出消息的通道。这样，运行时就知道哪个插件要接收哪些数据。</p>
+     <div class="fileline"><b>插件与配置</b><code>FlowADPlanner</code><code>flowad.pb.txt</code></div>
+    </article>
+    <article id="detail3" role="tabpanel" aria-labelledby="s3" hidden>
+     <h3>结合历史帧，理解车辆如何运动</h3>
+     <p>公共处理层通过统一的 Step() 接口调用插件。插件把本帧数据和历史信息组织成模型输入，推理后解码轨迹等结果，并把需要的历史信息传给下一帧。</p>
+     <div class="fileline"><b>时序信息</b><span>现场的 FlowAD 示例使用 4 帧时序缓存</span></div>
+    </article>
+    <article id="detail4" role="tabpanel" aria-labelledby="s4" hidden>
+     <h3>把推理结果变成下游可用的消息</h3>
+     <p>公共处理层校验并转换模型结果，再按模型实际具备的能力发布消息。FlowAD 可以提供检测、跟踪和规划轨迹。只做自车规划的模型则可以单独发布轨迹。</p>
+     <div class="fileline"><b>结果去向</b><span>检测、跟踪和轨迹消息供下游模块使用</span></div>
+    </article>
+    <div class="pager"><button id="step-next">下一步 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button><span id="step-number">01 / 04</span></div>
+   </div>
+   <figure class="still"><button data-photo="6" aria-label="放大现场照片，E2E 模型接入流水线"><span class="stillpic" style="aspect-ratio:1280/727"><img data-pic="6" style="top:-96.8363136176066%" alt="E2E 模型接入流水线"><span class="magnify"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h-5v5m12-5h5v5m-17 7v5h5m12-5v5h-5"/></svg></span></span></button><figcaption><span>FIG. 06</span>E2E 模型接入流水线 · 发布会现场</figcaption></figure>
+  </div>
+  <div class="sub" id="models">
+   <div class="title-row"><h3>三种模型如何共用一个接口？</h3><button type="button" class="photo-link" aria-label="打开现场图 7，三种模型接入对照" data-photo="7"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 07<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></div>
+   <p>Apollo 的公共处理层负责时间同步、坐标变换、统一调用和结果校验。各模型只需按接口接收数据，返回自己能提供的结果。</p>
+   <div class="tablebox">
+    <table aria-label="现场展示的三种模型及输入输出对比">
+     <thead><tr><th>模型</th><th>相机输入</th><th>如何理解场景</th><th>输出能力</th></tr></thead>
+     <tbody>
+      <tr><th scope="row">VAD</th><td>六路相机</td><td>用向量表示场景，根据物体间的交互预测目标轨迹，规划自车路线。</td><td>感知、预测、规划</td></tr>
+      <tr><th scope="row">FlowAD</th><td>六路相机</td><td>根据自车运动对场景分区，从连续帧中学习物体间的空间关系和运动变化。</td><td>感知、预测、规划</td></tr>
+      <tr><th scope="row">ADversa-plan</th><td>单路前视相机</td><td>将事故记忆与风险动作线索引入规划器，提前规划规避风险的行驶轨迹。</td><td>自车规划，无目标检测头</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+ </section>
+
+ <section class="chapter wrap" id="validation">
+  <div class="title-row"><h2><span class="num">02</span>从闭环仿真到数据回放</h2><button type="button" class="photo-link" aria-label="打开现场图 8，仿真、上车与回放" data-photo="8"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 08<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></div>
+  <p class="intro">一次路测中偶然出现的问题，怎样才能用来比较新旧模型的表现？</p>
+  <div class="pair validation-pair">
+   <div>
+    <ol class="rail">
+     <li><h3>在 CARLA 里验证车辆行为</h3><p>仿真器提供相机画面、定位和车辆状态。Apollo 运行规则算法或端到端模型，控制指令又改变下一帧的车辆状态，形成反馈闭环。</p></li>
+     <li><h3>实车测试时保留问题片段</h3><p>车端持续录制数据。发现异常后，截取问题发生前后的片段，保留当时的传感器输入和车辆状态。</p></li>
+     <li><h3>对同一段输入做版本对照</h3><p>固定数据包，分别运行修改前后的模型。对照同一时刻的目标、轨迹和规划结果，就能观察这次改动带来的差异。</p></li>
+    </ol>
+   </div>
+   <div>
+    <figure class="still"><button data-photo="8" aria-label="放大现场照片，仿真、上车与回放"><span class="stillpic" style="aspect-ratio:1280/661"><img data-pic="8" style="top:-88.50226928895613%" alt="仿真、上车与回放"><span class="magnify"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h-5v5m12-5h5v5m-17 7v5h5m12-5v5h-5"/></svg></span></span></button><figcaption><span>FIG. 08</span>仿真、上车与回放 · 发布会现场</figcaption></figure>
+    <aside class="insight"><strong>回放和闭环仿真有什么区别？</strong><p>回放固定了输入，适合比较输出。若要观察新轨迹会把车带到哪里、下一帧会看到什么，还需要回到闭环环境验证。</p></aside>
+   </div>
+  </div>
+ </section>
+
+ <section class="chapter wrap" id="agent">
+  <div class="title-row"><h2><span class="num">03</span>Apollo Agent 与人机协作</h2><button type="button" class="photo-link" aria-label="打开现场图 9，Apollo Agent" data-photo="9"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 09<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></div>
+  <p class="intro">从传感器断流到测试用例，三类 AI 助手各自负责一部分重复工作。工程师仍要判断原因、审核修改并确认测试结果。</p>
+  <div class="pair agent-pair">
+   <figure class="still"><button data-photo="9" aria-label="放大现场照片，Apollo Agent"><span class="stillpic" style="aspect-ratio:1280/632"><img data-pic="9" style="top:-75.4746835443038%" alt="Apollo Agent"><span class="magnify"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h-5v5m12-5h5v5m-17 7v5h5m12-5v5h-5"/></svg></span></span></button><figcaption><span>FIG. 09</span>Apollo Agent · 发布会现场</figcaption></figure>
+   <div>
+    <div class="metrics">
+     <div><div class="measure"><span>系统运维效率</span><strong>+79%</strong></div><span class="meter" style="--value:79%"></span><p>运维助手排查激光雷达断流、节点异常和时间戳问题。</p></div>
+     <div><div class="measure"><span>应用开发效率</span><strong>+43%</strong></div><span class="meter" style="--value:43%"></span><p>开发助手解释代码，协助转换模型格式、填写配置和发布消息。</p></div>
+     <div><div class="measure"><span>功能测试效率</span><strong>+32%</strong></div><span class="meter" style="--value:32%"></span><p>测试助手根据功能生成测试用例，列出需要核查的边界条件。</p></div>
+    </div>
+    <p class="fine">增幅引自现场投影片。材料未说明统计基线、样本量和测量方法，具体项目的效果仍需实测。</p>
+   </div>
+  </div>
+ </section>
+
+ <section class="chapter wrap" id="pro">
+  <div class="title-row"><h2><span class="num">04</span>11.0 Pro 的园区低速驾驶</h2><button type="button" class="photo-link" aria-label="打开现场图 3，Apollo 11.0 Pro" data-photo="3"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 03<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></div>
+  <p class="intro">车辆从露天道路驶入厂房，楼宇会遮挡卫星信号。作为长期支持版本，11.0 Pro 把室内外连续定位和低成本部署作为重点。</p>
+  <div class="localization">
+   <div class="diagram"><svg viewBox="0 0 600 390" role="img" aria-labelledby="diag-title" xmlns="http://www.w3.org/2000/svg">
+ <title id="diag-title">园区道路俯视图，车辆从开阔路段驶入楼宇之间，定位来源随信号条件改变。</title>
+ <defs>
+  <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#446284" stroke-opacity=".18"/></pattern>
+  <pattern id="roof" width="9" height="12" patternUnits="userSpaceOnUse"><path d="M1 0v12" stroke="#213e62" stroke-width="1.4"/></pattern>
+  <pattern id="walk" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 6H12" stroke="#416791" stroke-width="6"/></pattern>
+  <linearGradient id="pavement" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0b172c"/><stop offset="1" stop-color="#183357"/></linearGradient>
+  <linearGradient id="vehicle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9cb5d9"/><stop offset=".28" stop-color="#ffffff"/><stop offset=".65" stop-color="#f8fbff"/><stop offset="1" stop-color="#82aeed"/></linearGradient>
+  <g id="unit">
+   <rect width="166" height="145" rx="4" fill="#0c1c30" stroke="#42668e" stroke-width="1.5"/>
+   <rect x="7" y="7" width="152" height="131" fill="url(#roof)" stroke="#345477"/>
+   <g fill="#122a45" stroke="#375b80"><rect x="20" y="16" width="35" height="40"/><rect x="118" y="90" width="25" height="34"/><rect x="81" y="90" width="25" height="34"/><path d="M20 20h35m-35 7h35m-35 7h35m-35 7h35m-35 7h35"/></g>
+  </g>
+  <g id="tree" stroke="#246597"><path d="M-21-6l10-15 15-2L24-9 18 13 0 19-17 14Z" fill="#113355"/><path d="M-13-7l9-9 17 8-5 16H-9Z" fill="#164870"/></g>
+ </defs>
+ <rect width="600" height="390" fill="url(#grid)"/>
+ <g fill="#4a82b6" opacity=".68"><circle cx="41" cy="145" r="2"/><circle cx="28" cy="105" r="2"/><circle cx="175" cy="95" r="2"/><circle cx="33" cy="345" r="2"/><circle cx="160" cy="308" r="2"/></g>
+ <use href="#tree" x="26" y="42"/><use href="#tree" x="65" y="75"/><use href="#tree" x="58" y="125"/><use href="#tree" x="199" y="319"/><use href="#tree" x="250" y="351"/>
+ <use href="#unit" x="231" y="-18"/><use href="#unit" x="430" y="-18"/><use href="#unit" x="315" y="279"/><use href="#unit" x="510" y="279"/>
+ <path d="M-5 148H250Q279 148 279 119V-2h-1V120Q278 147 250 147H-5Z" fill="#376490" opacity=".4"/>
+ <path d="M-1 152H602V266H-1Z" fill="url(#pavement)" stroke="#365779" stroke-width="2"/>
+ <path d="M-1 162H602M-1 256H602" stroke="#345577" stroke-width="1.5"/>
+ <path d="M-1 209H602" stroke="#7fa7cd" stroke-width="2" stroke-dasharray="18 17" opacity=".48"/>
+ <path d="M221 169h27v79h-27z" fill="url(#walk)"/>
+ <g fill="#345675"><path id="arr" d="M164 176h19v-5l13 8-13 8v-5h-19z"/><use href="#arr" x="210"/><use href="#arr" x="357"/></g>
+ <path d="M-10 232H601" stroke="#1286ff" stroke-width="12" opacity=".16"/>
+ <path d="M-10 232H601" stroke="#389dfc" stroke-width="2" stroke-dasharray="6 4"/>
+ <g id="sky" fill="none" stroke="#5ad5ff">
+  <g transform="translate(141 65) rotate(35)" stroke-width="2.1" stroke-linejoin="round">
+   <path d="M-34 0H34"/><path fill="#135998" d="M-38-8h21V7h-21zM17-8h21V7H17z"/>
+   <rect x="-10" y="-14" width="20" height="24" rx="4" fill="#0a2033"/>
+   <path d="M-14 13Q0 29 14 13m-14 8v5m-11 2q11 13 22 0m-29 5q18 21 36 0"/>
+  </g>
+  <path d="M114 109 76 233M122 115l16 115" stroke-dasharray="4 5" opacity=".9"/>
+  <path d="M114 109 76 233H138l-16-118z" fill="#54b2ff" fill-opacity=".08" stroke="none"/>
+ </g>
+ <g id="scan" fill="none" stroke="#67e7fc">
+  <path d="M237 128H390M316 279h155M439 128h147" stroke-width="5" stroke-dasharray="1 3"/>
+  <path d="M235 128 281 232 302 128M379 128 281 232 440 128M316 279 281 232 430 279" stroke-dasharray="4 4"/>
+  <path fill="#2aaeff" opacity=".18" d="M235 128 281 232 382 128ZM316 279 281 232 450 279Z"/>
+ </g>
+ <g id="pred" stroke="#ffcc7e" fill="none">
+  <path d="M490 233q54-4 108-34V259q-54-24-108-26Z" fill="#ffbd41" fill-opacity=".15" stroke-dasharray="6 5"/>
+  <path d="M500 232H600" stroke-width="3" stroke-dasharray="10 8"/>
+ </g>
+ <g id="ego">
+  <g transform="translate(106 232)">
+   <circle r="47" fill="#0c84ff" fill-opacity=".15" stroke="#009dff" stroke-opacity=".74"/>
+   <circle r="65" fill="#0174ff" fill-opacity=".05" stroke="#007fff" stroke-opacity=".65"/>
+   <circle r="85" fill="none" stroke="#1588ff" stroke-dasharray="2 6"/>
+   <path d="M43-9l11 9-11 9" stroke="#6bc9ff" stroke-width="3" fill="none"/>
+   <rect x="-34" y="-16" width="70" height="35" rx="11" fill="#000916"/>
+   <rect x="-34" y="-17" width="70" height="32" rx="10" fill="url(#vehicle)"/>
+   <path d="M-26-11 Q-8-17 16-13 Q25-1 16 11 Q-7 15-26 9 Q-20-1-26-11" stroke="#637793" fill="#0b1b32"/>
+   <rect x="-17" y="-10" width="27" height="18" rx="3" fill="url(#vehicle)"/>
+   <path d="M-32-10v7m0 4v7" stroke="#ff596b" stroke-width="3"/>
+   <circle cx="-6" cy="-1" r="5.5" fill="#142641"/><circle cx="-6" cy="-1" r="3" fill="#58c8ff"/>
+  </g>
+ </g>
+</svg>
+<span class="schematic">定位切换示意</span></div>
+   <div class="loc-copy">
+    <div class="title-row"><h3>信号变弱后，谁来定位？</h3><button type="button" class="photo-link" aria-label="打开现场图 1，多源融合定位" data-photo="1"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 01<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></div>
+    <p>系统先对齐卫星、激光雷达、惯性测量单元（IMU）和轮速数据的时间戳，再根据定位质量决定采用哪种信号。</p>
+    <div class="loc-tabs" role="tablist" aria-label="切换定位条件">
+     <button role="tab" id="t1" aria-controls="loc1" aria-selected="true">开阔路段</button>
+     <button role="tab" id="t2" aria-controls="loc2" aria-selected="false" tabindex="-1">楼宇遮挡</button>
+     <button role="tab" id="t3" aria-controls="loc3" aria-selected="false" tabindex="-1">激光失效</button>
+    </div>
+    <div class="loc-body">
+     <article role="tabpanel" id="loc1" aria-labelledby="t1"><h4>优先使用 GNSS / RTK</h4><p>卫星信号稳定、RTK 差分定位可用时，系统优先采用绝对位置与姿态作为定位依据。</p></article>
+     <article role="tabpanel" id="loc2" aria-labelledby="t2" hidden><h4>激光地图定位接管</h4><p>如果卫星定位发生漂移，就把激光雷达点云与已有的点云地图做局部匹配，校正车辆位置。</p></article>
+     <article role="tabpanel" id="loc3" aria-labelledby="t3" hidden><h4>短时运动预测与保护</h4><p>若卫星定位和激光匹配都不可靠，系统利用惯性与运动信息做短时预测，并进入保护逻辑。推算误差会随时间积累。</p></article>
+    </div>
+   </div>
+  </div>
+  <div class="deployment">
+   <div class="title-row"><h3>车端部署有哪些选择？</h3><button type="button" class="photo-link" aria-label="打开现场图 2，车端计算与部署" data-photo="2"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 02<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></div>
+   <p>发布会提到 Ubuntu 22.04，并展示了 x86_64、ARM64 架构上的物理机与 Docker 部署选项。计算平台涵盖 NVIDIA Jetson、DRIVE Orin、地平线 J5/J6 和瑞芯微 RK3588。各系统版本和架构支持的部署方式有所不同，选型时要逐项核对。</p>
+  </div>
+ </section>
+
+ <section class="chapter wrap" id="ecosystem">
+  <div class="title-row"><h2><span class="num">05</span>开源集市与星火计划</h2><button type="button" class="photo-link" aria-label="打开现场图 10，开源集市" data-photo="10"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="m3 17 5.5-5.5q.9-.9 1.8 0l5.2 5.2m-2.5-2.5 3-3q.9-.9 1.8 0l3.3 3.3"/><circle cx="14" cy="8.5" r="1.4"/></svg>现场图 10<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></div>
+  <p class="intro">一支小团队搭建测试车，需要找到合适的硬件，还要有能运行的模型和可复现的场景。开源集市把这两类资源放到了一起。</p>
+  <div class="pair eco-pair">
+   <div class="eco-list">
+    <div><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M19 9h3m-3 6h3M2 9h3m-3 6h3"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><div><h3>硬件选型</h3><p>从计算单元、雷达、相机和惯导，到线控底盘与整车，团队可按目标场景组合设备，也可以选用现有开发套件。</p></div></div>
+    <div><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><div><h3>软件复用</h3><p>开发者可以分享特定场景的功能包、标注数据集、模型权重与调试经验，让其他团队复现实验并继续改进。</p></div></div>
+    <div><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg><div><h3>从课堂到实车</h3><p>星火计划为高校提供实车实践机会。现场提出把 12.0 的模型流水线带入教学与赛事，让学生从接入模型一直做到实车验证。</p></div></div>
+   </div>
+   <figure class="still"><button data-photo="10" aria-label="放大现场照片，开源集市"><span class="stillpic" style="aspect-ratio:1280/676"><img data-pic="10" style="top:-81.36094674556213%" alt="开源集市"><span class="magnify"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3.5h-5v5m12-5h5v5m-17 7v5h5m12-5v5h-5"/></svg></span></span></button><figcaption><span>FIG. 10</span>开源集市 · 发布会现场</figcaption></figure>
+  </div>
+ </section>
+
+ <section class="chapter wrap archive" id="photos">
+  <div class="title-row"><h2>发布会现场图集<span class="pic-count">10</span></h2>
+   <div class="gallery-controls"><button id="row-prev" aria-label="向前浏览现场图集" class="icon-button"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button id="row-next" aria-label="向后浏览现场图集" class="icon-button"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  </div>
+  <div id="photostrip" aria-label="现场照片缩略图"></div>
+ </section>
+</main>
+<footer>
+ <div class="wrap foot">
+  <div><strong>Apollo 12.0 · 佛山发布会技术笔记</strong>
+   <p>依据 39 分 28 秒的录音转写稿与 10 张现场照片整理。公开版已裁去前排姓名牌。技术名称以投影片为准，时间点为录音参考位置。封面及流程插图为 AI 生成的概念图。</p>
+  </div>
+  <a href="#overview">返回顶部 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></a>
+ </div>
+</footer>
+
+<dialog id="notes" aria-labelledby="notes-title">
+ <div class="notes-head">
+  <div class="title-row"><h2 id="notes-title"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4m4-9v14m4-17v20m4-15v10m4-12v14m4-10v6"/></svg>录音纪要</h2><button class="icon-button" data-dismiss aria-label="关闭录音纪要"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l13 13m0-13-13 13"/></svg></button></div>
+  <p>佛山发布会 · 录音全长 39:28 · 时间点为近似位置</p>
+  <label class="filter"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="filter" type="search" placeholder="搜索纪要，如 RTK、模型、回放" aria-label="搜索纪要"></label>
+ </div>
+ <div class="notes-content">
+  <ol id="note-list">
+   <li><time>00:00</time><h3>11.0 回顾与高校实践</h3><p>开场回顾低速车辆的实际应用。按现场介绍，平台汇聚了约 29 万名开发者。星火计划把自动驾驶实车带进高校实验室，教师也把赛事中的问题带回课堂。</p><a href="#ecosystem">开源生态 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></li>
+   <li><time>05:25</time><h3>社区贡献与合作</h3><p>发布会表彰开源贡献者、教师、应用企业和合作高校，涉及代码贡献、教学实践和场景应用。</p></li>
+   <li><time>16:15</time><h3>11.0 Pro 与室内外定位</h3><p>园区转运车驶近厂房时，卫星定位容易发生漂移。多源定位融合 RTK、激光雷达、IMU 与轮速数据，依据定位质量切换。</p><a href="#pro">切换定位场景 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></li>
+   <li><time>17:42</time><h3>定位接管与车端部署</h3><p>卫星可靠时优先使用绝对位姿。卫星漂移时由激光定位接管。随后介绍 Ubuntu 版本升级和 RK3588 等车端计算平台的适配。</p><button data-photo="2">看计算平台投影片 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></li>
+   <li><time>19:44</time><h3>长期支持版本</h3><p>一些团队难以每年跟进新版本，发布方将 11.0 Pro 定位为持续维护的长期支持版本。</p></li>
+   <li><time>20:13</time><h3>12.0 的开放式工程设计</h3><p>可选模型越来越多，中小团队仍然需要解决工程接入问题。12.0 用四步流水线串起 ONNX 模型转换、组件配置、插件推理与结果发布，并提供验证工具、开发实践和开源集市。</p><a href="#pipeline">查看四步流水线 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><button data-photo="5">查看架构图 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></li>
+   <li><time>22:40</time><h3>多模型接入与验证</h3><p>VAD 和 FlowAD 使用六路输入，ADversa-plan 只使用单路前视相机。统一处理层负责同步、转换和结果校验。后续通过 CARLA 仿真、实车录包和数据回放验证改动。</p><a href="#models">对照三种模型 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a><a href="#validation">了解回放 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></li>
+   <li><time>26:12</time><h3>Apollo Agent 的分工</h3><p>系统运维看环境和链路，应用开发看接口和格式，功能测试看用例和边界。AI 可以承担查找配置、阅读代码等耗时工作，工程决策仍由人负责。</p><a href="#agent">查看三类任务 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></li>
+   <li><time>28:19</time><h3>开源集市与人才培养</h3><p>社区连接硬件伙伴与软件开发者，支持复用功能包、数据集和模型。星火计划将把模型接入流程引入高校实践。</p><a href="#ecosystem">查看开源集市 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></li>
+   <li><time>31:24</time><h3>发布仪式</h3><p>技术分享结束，来自企业、高校等单位的嘉宾共同见证 Apollo 开放平台 12.0 发布，随后进行合影。</p><button data-photo="4">查看发布主题 <svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6.5 5H19v12.5"/></svg></button></li>
+  </ol>
+  <p id="no-hits" hidden>未找到相关纪要，请换一个关键词。</p>
+ </div>
+</dialog>
+
+<dialog id="viewer" aria-labelledby="photo-name">
+ <div class="viewer-wrap">
+  <div class="view-header">
+   <div><span id="photo-num"></span><h2 id="photo-name"></h2></div>
+   <div class="tools">
+    <button id="mode-switch">会场视图</button>
+    <button class="icon-button" id="less" aria-label="缩小照片"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11h6"/></svg></button>
+    <button class="icon-button" id="more" aria-label="放大照片"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11h6m-3-3v6"/></svg></button>
+    <button class="icon-button" data-dismiss aria-label="关闭图集"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.5l13 13m0-13-13 13"/></svg></button>
+   </div>
+  </div>
+  <div class="viewport">
+   <div class="canvas" aria-label="现场照片，可使用上方按钮缩放"><div id="frame"><img id="photo" draggable="false" alt=""></div></div>
+   <button id="prev" aria-label="上一张" class="icon-button"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+   <button id="next" aria-label="下一张" class="icon-button"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <p id="photo-text" aria-live="polite"></p>
+  <div id="thumbs"></div>
+ </div>
+</dialog>
+<script>'use strict';
+const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+const meta=[{"id":1,"title":"多源融合定位","caption":"RTK、惯性测量、激光雷达和轮速共同提供定位信息。投影片右侧展示了开阔道路、园区出入口等场景。","y":494,"h":761,"anchor":"pro","photoH":1344},{"id":2,"title":"车端计算与部署","caption":"投影片按系统版本、处理器架构和部署方式列出支持情况，并展示多种车端计算单元。","y":660,"h":730,"anchor":"pro","photoH":1472},{"id":3,"title":"Apollo 11.0 Pro","caption":"低速场景的开发套件由计算单元与感知套件组成，配合软件平台实现室内外定位、避障和绕行。","y":511,"h":572,"anchor":"pro","photoH":1216},{"id":4,"title":"Apollo 12.0 发布主题","caption":"这次架构升级关注数据驱动的自动驾驶模型如何接入工程系统。","y":485,"h":605,"anchor":"overview","photoH":1152},{"id":5,"title":"开放式工程架构","caption":"工程能力、开发工具、最佳实践与开源集市，分别对应模型接入、仿真验证、开发协作和资源复用。","y":616,"h":553,"anchor":"pipeline","photoH":1280},{"id":6,"title":"E2E 模型接入流水线","caption":"以 FlowAD 为例，从导出 ONNX 文件到配置六路相机，再到执行插件和发布结果。","y":704,"h":727,"anchor":"pipeline","photoH":1488},{"id":7,"title":"三种模型接入对照","caption":"VAD、FlowAD 与 ADversa-plan 的输入路数和输出能力不同，共用同一套处理接口。","y":548,"h":762,"anchor":"models","photoH":1360},{"id":8,"title":"仿真、上车与回放","caption":"CARLA 提供闭环仿真环境。车辆在实测中录制数据，开发者提取问题片段，用于版本对照。","y":585,"h":661,"anchor":"validation","photoH":1344},{"id":9,"title":"Apollo Agent","caption":"运维、开发和测试三类任务的效率提升来自发布会展示，现场未披露统计基线与样本量。","y":477,"h":632,"anchor":"agent","photoH":1280},{"id":10,"title":"开源集市","caption":"硬件侧涵盖计算单元、传感器、底盘和整车。软件侧涵盖功能包、场景、数据集和模型。","y":550,"h":676,"anchor":"ecosystem","photoH":1264}];
+const images=["assets/photo-01.jpg","assets/photo-02.jpg","assets/photo-03.jpg","assets/photo-04.jpg","assets/photo-05.jpg","assets/photo-06.jpg","assets/photo-07.jpg","assets/photo-08.jpg","assets/photo-09.jpg","assets/photo-10.jpg"];
+const pad=i=>String(i).padStart(2,'0');
+$$('[data-pic]').forEach(img=>{img.src=images[Number(img.dataset.pic)-1]})
+
+const menu=$('#menu'), nav=$('#navigation'), links=$$('#navigation a');
+const chapters=links.map(a=>$(a.hash));
+function setMenu(open){
+ menu.setAttribute('aria-expanded',String(open))
+ menu.setAttribute('aria-label',open?'收起导航':'展开导航')
+ nav.classList.toggle('open',open)
+}
+menu.addEventListener('click',()=>setMenu(!nav.classList.contains('open')))
+document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);menu.focus()}})
+let queued=false,active=-1
+function scrollStatus(){
+ let sel=0
+ const anchor=$('#header').offsetHeight+Math.min(170,innerHeight*.21)
+ chapters.forEach((s,i)=>{if(s.getBoundingClientRect().top<=anchor)sel=i})
+ const max=document.documentElement.scrollHeight-innerHeight
+ if(max-scrollY<5)sel=links.length-1
+ if(active!==sel){
+  links.forEach((a,i)=>{if(i===sel)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+  active=sel
+ }
+ $('.progress').style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/(max||1)))+')'
+ queued=false
+}
+function onScroll(){if(!queued){queued=true;requestAnimationFrame(scrollStatus)}}
+addEventListener('scroll',onScroll,{passive:true})
+addEventListener('resize',onScroll)
+addEventListener('load',scrollStatus)
+scrollStatus()
+
+function initTabs(selector,changed){
+ const el=$(selector), tabs=Array.from(el.querySelectorAll('[role=tab]'))
+ let current=0
+ const switchTo=(i,focus)=>{
+  current=(i+tabs.length)%tabs.length
+  tabs.forEach((t,j)=>{
+   t.tabIndex=current===j?0:-1
+   t.setAttribute('aria-selected',String(current===j))
+   document.getElementById(t.getAttribute('aria-controls')).hidden=current!==j
+  })
+  if(changed)changed(current)
+  if(focus)tabs[current].focus()
+ }
+ tabs.forEach((t,i)=>t.addEventListener('click',()=>switchTo(i,false)))
+ el.addEventListener('keydown',e=>{
+  if(!['Home','End','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  switchTo(e.key==='Home'?0:e.key==='End'?tabs.length-1:current+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1),true)
+ })
+ return ()=>switchTo(current+1,false)
+}
+const nextStep=initTabs('.steps',i=>{
+ $('#step-number').textContent=pad(i+1)+' / 04'
+ $('#step-next').firstChild.nodeValue=i===3?'回到第一步 ':'下一步 '
+})
+$('#step-next').onclick=nextStep
+initTabs('.loc-tabs',i=>{$('.diagram').dataset.scene=i})
+
+const notes=$('#notes'),viewer=$('#viewer')
+$$('[data-dismiss]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$$('dialog').forEach(dialog=>dialog.addEventListener('click',e=>{
+ if(e.target!==dialog)return
+ const r=dialog.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+}))
+$('[data-notes]').onclick=()=>{
+ notes.showModal()
+ $('#notes [data-dismiss]').focus({preventScroll:true})
+}
+$$('#notes a').forEach(a=>a.addEventListener('click',()=>notes.close()))
+$('#filter').addEventListener('input',e=>{
+ let q=e.target.value.trim().toLowerCase(),visible=0
+ $$('#note-list li').forEach(li=>{li.hidden=!li.textContent.toLowerCase().includes(q);if(!li.hidden)visible++})
+ $('#no-hits').hidden=!!visible
+ $('.notes-content').scrollTop=0
+})
+
+const offset=(d)=>Math.min(100,Math.max(0,(d.y+d.h/2-360)/(d.photoH-720)*100))
+const strip=$('#photostrip'),thumbs=$('#thumbs')
+meta.forEach((d,i)=>{
+ const html='<span class="thumbnail"><img width="1280" height="'+d.photoH+'" alt="" style="top:-'+(offset(d)*(d.photoH-720)/720)+'%;height:auto;" src="'+images[i]+'"></span>'
+ const btn=document.createElement('button')
+ btn.dataset.photo=d.id
+ btn.innerHTML=html+'<b>'+pad(d.id)+'</b>'+d.title
+ strip.append(btn)
+ const preview=document.createElement('button')
+ preview.innerHTML=html
+ preview.setAttribute('aria-label','现场图 '+pad(d.id)+' '+d.title)
+ preview.onclick=()=>showSlide(i)
+ thumbs.append(preview)
+})
+const updateArrows=()=>{
+ $('#row-prev').disabled=strip.scrollLeft<3
+ $('#row-next').disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-3
+}
+const advance=sign=>strip.scrollBy({left:sign*(strip.firstElementChild.getBoundingClientRect().width+16)*Math.max(1,Math.floor(strip.offsetWidth/(strip.firstElementChild.offsetWidth+16))),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+$('#row-prev').onclick=()=>advance(-1)
+$('#row-next').onclick=()=>advance(1)
+strip.addEventListener('scroll',updateArrows,{passive:true})
+new ResizeObserver(updateArrows).observe(strip)
+updateArrows()
+
+const canvas=$('.canvas'), frame=$('#frame'), photo=$('#photo')
+let idx=0,zoom=1,full=false
+const paint=(preserve=false)=>{
+ if(!viewer.open)return
+ const d=meta[idx], h=full?d.photoH:d.h, y=full?0:d.y
+ const fractionX=preserve?(canvas.scrollLeft+canvas.clientWidth/2)/Math.max(canvas.scrollWidth,1):.5
+ const fractionY=preserve?(canvas.scrollTop+canvas.clientHeight/2)/Math.max(canvas.scrollHeight,1):.5
+ const scale=Math.min(canvas.clientWidth/1280,canvas.clientHeight/h)*zoom
+ frame.style.width=1280*scale+'px'
+ frame.style.height=h*scale+'px'
+ photo.style.top=-y*scale+'px'
+ canvas.style.touchAction=zoom>1?"auto":"pan-y pinch-zoom";canvas.style.cursor=zoom>1?'grab':'zoom-in'
+ canvas.scrollLeft=fractionX*canvas.scrollWidth-canvas.clientWidth/2
+ canvas.scrollTop=fractionY*canvas.scrollHeight-canvas.clientHeight/2
+ $('#more').disabled=zoom>=4
+ $('#less').disabled=zoom<=1
+ $('#mode-switch').textContent=full?'投影片特写':'会场视图'
+}
+function showSlide(i){
+ idx=(i+meta.length)%meta.length
+ const d=meta[idx]
+ zoom=1
+ $('#photo-num').textContent=pad(d.id)+' / '+pad(meta.length)
+ $('#photo-name').textContent=d.title
+ $('#photo-text').textContent=d.caption
+ photo.alt='现场照片 '+d.title
+ photo.src=images[idx]
+ for(const t of thumbs.children)t.removeAttribute('aria-current')
+ const thumb=thumbs.children[idx]
+ thumb.setAttribute('aria-current','true')
+ thumbs.scrollLeft+=thumb.getBoundingClientRect().left-thumbs.getBoundingClientRect().left+thumb.clientWidth/2-thumbs.clientWidth/2
+ paint()
+}
+$$('[data-photo]').forEach(btn=>btn.onclick=()=>{
+ full=false
+ viewer.showModal()
+ showSlide(Number(btn.dataset.photo)-1)
+ $('#viewer [data-dismiss]').focus({preventScroll:true})
+})
+$('#mode-switch').onclick=()=>{full=!full;zoom=1;paint()}
+function scaleBy(factor){zoom=Math.pow(2,Math.max(0,Math.min(4,Math.round(Math.log2(zoom*factor)*2)))/2);paint(true)}
+$('#more').onclick=()=>scaleBy(Math.SQRT2)
+$('#less').onclick=()=>scaleBy(Math.SQRT1_2)
+$('#prev').onclick=()=>showSlide(idx-1)
+$('#next').onclick=()=>showSlide(idx+1)
+viewer.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','+','=','-'].includes(e.key))return
+ e.preventDefault()
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')showSlide(idx+(e.key==='ArrowLeft'?-1:1))
+ else scaleBy(e.key==='-'?Math.SQRT1_2:Math.SQRT2)
+})
+new ResizeObserver(()=>{if(viewer.open)paint()}).observe(canvas)
+let drag
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!frame.contains(e.target))return
+ drag={x:e.clientX,y:e.clientY,left:canvas.scrollLeft,top:canvas.scrollTop,mouse:e.pointerType==='mouse',id:e.pointerId}
+ if(drag.mouse){canvas.setPointerCapture(e.pointerId);if(zoom>1)canvas.style.cursor='grabbing'}
+})
+canvas.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId||!drag.mouse||zoom===1)return
+ canvas.scrollLeft=drag.left+drag.x-e.clientX
+ canvas.scrollTop=drag.top+drag.y-e.clientY
+})
+canvas.addEventListener('pointerup',e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(drag.mouse&&Math.abs(dx)+Math.abs(dy)<5){zoom=zoom>1?1:2;paint()}
+ else if(zoom>1)canvas.style.cursor='grab'
+ drag=null
+})
+canvas.addEventListener('pointercancel',()=>{drag=null})
+let touch
+canvas.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true})
+canvas.addEventListener('touchend',e=>{
+ if(touch&&zoom===1&&e.changedTouches.length){
+  const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY
+  if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.35)showSlide(idx+(dx>0?-1:1))
+ }
+ touch=null
+},{passive:true})
+</script>
+
+<!-- Inter Latin Variable
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>
